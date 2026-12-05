@@ -27,8 +27,10 @@ export interface DataGridI18nLabels {
   /* Pagination. */
   rowsPerPage: string
   paginationInfo: (info: { from: number; to: number; count: number }) => string
+  firstPage: string
   previousPage: string
   nextPage: string
+  lastPage: string
   goToPage: (page: number) => string
   paginationEllipsis: string
   /* The faceted column filter. */
@@ -70,8 +72,10 @@ const DEFAULT_DATA_GRID_LABELS: DataGridI18nLabels = {
   allRowsLoaded: "All records loaded",
   rowsPerPage: "Rows per page",
   paginationInfo: ({ from, to, count }) => `${from} - ${to} of ${count}`,
+  firstPage: "Go to first page",
   previousPage: "Go to previous page",
   nextPage: "Go to next page",
+  lastPage: "Go to last page",
   goToPage: (page) => `Go to page ${page}`,
   paginationEllipsis: "...",
   filterSelectedCount: (count) => `${count} selected`,

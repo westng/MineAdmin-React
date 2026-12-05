@@ -113,7 +113,9 @@ export function UserTable() {
 | `options.renderTable(table)` | 在 DataGrid 上下文中使用 Dnd、Virtual 等表体变体                                                |
 | `ref.getTableInstance()`     | 当前 TanStack 实例，例如 `setColumnOrder`、`setColumnVisibility`、`setColumnSizing`             |
 
-多页时分页器默认提供指定页跳转，输入整数页码后点击“跳转”或按 Enter。越界页码限制在有效范围内，空值和非整数不触发跳转；跳转当前页不会重复触发回调。加载中或 `pagination.disabled` 时禁用跳转。可设置 `options.pagination.showQuickJumper: false` 隐藏；MaProTable 对应 `options.tableOptions.pagination.showQuickJumper`。兼容分页组件与当前 DataGrid 分页布局共用此跳转入口。
+多页时当前 DataGrid 分页器默认按“首页、上一页、页码、下一页、末页”的顺序显示导航按钮。首页和末页直接跳到第 1 页和最后一页，并沿用现有分页回调；处于对应边界时禁用。`pagination.disabled` 会禁用分页导航和每页条数选择，加载中隐藏页码导航。按钮文案可通过 `options.dataGridProps.i18n.labels.firstPage/lastPage` 或 `options.paginationProps.firstPageLabel/lastPageLabel` 自定义；MaProTable 的对应配置位于 `options.tableOptions` 下。
+
+多页时分页器默认还提供指定页跳转，输入整数页码后点击“跳转”或按 Enter。越界页码限制在有效范围内，空值和非整数不触发跳转；跳转当前页不会重复触发回调。加载中或 `pagination.disabled` 时禁用跳转。可设置 `options.pagination.showQuickJumper: false` 隐藏；MaProTable 对应 `options.tableOptions.pagination.showQuickJumper`。兼容分页组件与当前 DataGrid 分页布局共用此跳转入口。
 
 ```tsx
 const options: MaTableOptions<UserRow> = {

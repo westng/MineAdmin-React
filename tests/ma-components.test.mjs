@@ -1054,6 +1054,74 @@ test('MaTable 隐藏分页器或未配置分页时展示全部本地数据，显
   assert.equal(view.container.querySelectorAll('tbody tr[data-row-id]').length, 10)
 })
 
+test('MaTable 首页和末页跳转本地数据并在边界禁用，不重复触发分页回调', async t => {
+  const changes = []
+  const pages = []
+  const view = await mount(t, MaTable, {
+    columns: [{ prop: 'id', label: '编号' }],
+    data: Array.from({ length: 95 }, (_, index) => ({ id: index + 1 })),
+    options: {
+      pagination: {
+        pageSize: 10,
+        onCurrentChange: page => pages.push(page),
+        onChange: (...args) => changes.push(args),
+      },
+    },
+  })
+  const first = () => button(view.container, '首页')
+  const last = () => button(view.container, '末页')
+  assert.ok(first().querySelector('svg[aria-hidden="true"]'))
+  assert.ok(last().querySelector('svg[aria-hidden="true"]'))
+  assert.equal(first().disabled, true)
+  assert.equal(last().disabled, false)
+  await click(first())
+  assert.deepEqual(changes, [])
+  await click(last())
+  assert.equal(view.container.querySelector('tbody tr[data-row-id]').getAttribute('data-row-id'), '91')
+  assert.equal(view.container.querySelectorAll('tbody tr[data-row-id]').length, 5)
+  assert.equal(first().disabled, false)
+  assert.equal(last().disabled, true)
+  await click(last())
+  await click(first())
+  assert.equal(view.container.querySelector('tbody tr[data-row-id]').getAttribute('data-row-id'), '1')
+  assert.deepEqual(pages, [10, 1])
+  assert.deepEqual(changes, [
+    [10, 10],
+    [1, 10],
+  ])
+})
+
+test('MaTable 首末页导航遵守禁用和加载状态，单页或空数据时隐藏', async t => {
+  const changes = []
+  const props = { columns: [{ prop: 'id', label: '编号' }], data: [{ id: 21 }] }
+  const pagination = { total: 95, currentPage: 3, pageSize: 10, onChange: (...args) => changes.push(args) }
+  const view = await mount(t, MaTable, { ...props, options: { pagination: { ...pagination, disabled: true } } })
+  const gridPagination = () => view.container.querySelector('[data-slot="data-grid-pagination"]')
+  for (const control of gridPagination().querySelectorAll('button')) assert.equal(control.disabled, true)
+  await click(button(view.container, '首页'))
+  await click(button(view.container, '末页'))
+  assert.deepEqual(changes, [])
+  for (const options of [
+    { pagination, loading: true },
+    { pagination: { ...pagination, total: 10 } },
+    { pagination: { ...pagination, total: 0 } },
+  ]) {
+    await view.render({ ...props, options })
+    assert.equal(button(view.container, '首页'), undefined)
+    assert.equal(button(view.container, '末页'), undefined)
+  }
+  await view.render({
+    ...props,
+    options: {
+      pagination: { ...pagination, pageSize: 20 },
+      dataGridProps: { i18n: { labels: { firstPage: 'First', lastPage: 'Last' } } },
+    },
+  })
+  assert.ok(button(view.container, 'First'))
+  await click(button(view.container, 'Last'))
+  assert.deepEqual(changes, [[5, 20]])
+})
+
 test('MaTable 指定页支持回车和按钮跳转，并保持分页回调与本地数据一致', async t => {
   const changes = []
   const pages = []
@@ -1353,6 +1421,44 @@ test('MaProTable 保留分页回调，动态页码与列配置可从 props 更�
   })
   assert.equal(ref.current.getTableRef().getCurrentPage(), 4)
   assert.match(view.container.textContent, /新列名/)
+})
+
+test('MaProTable 首末页按钮复用接口请求和分页回调，保留筛选与自定义分页参数', async t => {
+  const ref = createRef()
+  const requests = []
+  const changes = []
+  const view = await mount(t, MaProTable, {
+    ref,
+    schema: { tableColumns: [{ prop: 'id', label: '编号' }] },
+    options: {
+      tableOptions: { pagination: { pageSize: 10, onChange: (...args) => changes.push(args) } },
+      requestOptions: {
+        autoRequest: false,
+        requestPage: { pageName: 'cursor', sizeName: 'limit' },
+        requestParams: { status: 'active' },
+        api: params => {
+          requests.push(params)
+          return { list: [{ id: (params.cursor - 1) * params.limit + 1 }], total: 95 }
+        },
+      },
+    },
+  })
+  await act(async () => ref.current.refresh())
+  await click(button(view.container, '末页'))
+  assert.equal(view.container.querySelector('tbody tr[data-row-id]').getAttribute('data-row-id'), '91')
+  assert.equal(button(view.container, '末页').disabled, true)
+  await click(button(view.container, '末页'))
+  await click(button(view.container, '首页'))
+  assert.equal(ref.current.getTableRef().getCurrentPage(), 1)
+  assert.deepEqual(requests, [
+    { status: 'active', cursor: 1, limit: 10 },
+    { status: 'active', cursor: 10, limit: 10 },
+    { status: 'active', cursor: 1, limit: 10 },
+  ])
+  assert.deepEqual(changes, [
+    [10, 10],
+    [1, 10],
+  ])
 })
 
 test('MaProTable 操作列默认按钮与更多按钮保持相同高度', async t => {

@@ -451,8 +451,10 @@ function MaTableInner<T extends MaModel>(
         ...dataGridProps?.i18n,
         labels: {
           rowsPerPage: '每页',
+          firstPage: '首页',
           previousPage: '上一页',
           nextPage: '下一页',
+          lastPage: '末页',
           goToPage: page => `跳转到第 ${page} 页`,
           paginationInfo: ({ from, to, count }) => `第 ${from}-${to} 条，共 ${count} 条`,
           paginationEllipsis: '...',
@@ -503,7 +505,11 @@ function MaTableInner<T extends MaModel>(
               <>
                 <Separator />
                 <FrameFooter className="flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-                  <DataGridPagination sizes={pagination.pageSizes ?? [10, 20, 50, 100]} {...options.paginationProps} />
+                  <DataGridPagination
+                    sizes={pagination.pageSizes ?? [10, 20, 50, 100]}
+                    {...options.paginationProps}
+                    disabled={pagination.disabled || options.paginationProps?.disabled}
+                  />
                   {pageCount > 1 && pagination.showQuickJumper !== false && (
                     <MaTablePageJumper
                       currentPage={currentPage}

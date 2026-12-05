@@ -13,7 +13,12 @@ import {
   SelectValue,
 } from "@/components/reui/primitives/select"
 import { Skeleton } from "@/components/reui/primitives/skeleton"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import {
+  ChevronFirstIcon,
+  ChevronLastIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "lucide-react"
 
 interface DataGridPaginationProps {
   sizes?: number[]
@@ -26,9 +31,12 @@ interface DataGridPaginationProps {
   info?: string
   infoSkeleton?: ReactNode
   className?: string
+  disabled?: boolean
   rowsPerPageLabel?: string
+  firstPageLabel?: string
   previousPageLabel?: string
   nextPageLabel?: string
+  lastPageLabel?: string
   ellipsisText?: string
 }
 
@@ -41,8 +49,10 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
     moreLimit: 5,
     infoSkeleton: <Skeleton className="h-8 w-60" />,
     rowsPerPageLabel: i18n.labels.rowsPerPage,
+    firstPageLabel: i18n.labels.firstPage,
     previousPageLabel: i18n.labels.previousPage,
     nextPageLabel: i18n.labels.nextPage,
+    lastPageLabel: i18n.labels.lastPage,
     ellipsisText: i18n.labels.paginationEllipsis,
   }
 
@@ -85,6 +95,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
           key={i}
           size="icon-sm"
           variant="ghost"
+          disabled={mergedProps.disabled}
           aria-label={i18n.labels.goToPage(i + 1)}
           aria-current={pageIndex === i ? "page" : undefined}
           className={cn(btnBaseClasses, "text-muted-foreground", {
@@ -111,6 +122,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
           size="icon-sm"
           className={btnBaseClasses}
           variant="ghost"
+          disabled={mergedProps.disabled}
           onClick={() => table.setPageIndex(currentGroupStart - 1)}
         >
           {mergedProps.ellipsisText}
@@ -128,6 +140,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
           className={btnBaseClasses}
           variant="ghost"
           size="icon-sm"
+          disabled={mergedProps.disabled}
           onClick={() => table.setPageIndex(currentGroupEnd)}
         >
           {mergedProps.ellipsisText}
@@ -150,13 +163,26 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2.5">
         {!isLoading && pageCount > 1 && (
-          <div className="flex items-center space-x-1">
+          <div className="flex flex-wrap items-center gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className={btnArrowClasses}
+              title={mergedProps.firstPageLabel}
+              onClick={() => table.setPageIndex(0)}
+              disabled={mergedProps.disabled || !table.getCanPreviousPage()}
+            >
+              <span className="sr-only">{mergedProps.firstPageLabel}</span>
+              <ChevronFirstIcon className="size-4" aria-hidden="true" />
+            </Button>
+
             <Button
               size="icon-sm"
               variant="ghost"
               className={btnArrowClasses}
               onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
+              disabled={mergedProps.disabled || !table.getCanPreviousPage()}
             >
               <span className="sr-only">
                 {mergedProps.previousPageLabel}
@@ -175,10 +201,23 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
               variant="ghost"
               className={btnArrowClasses}
               onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
+              disabled={mergedProps.disabled || !table.getCanNextPage()}
             >
               <span className="sr-only">{mergedProps.nextPageLabel}</span>
               <ChevronRightIcon className="size-4" />
+            </Button>
+
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className={btnArrowClasses}
+              title={mergedProps.lastPageLabel}
+              onClick={() => table.setPageIndex(pageCount - 1)}
+              disabled={mergedProps.disabled || !table.getCanNextPage()}
+            >
+              <span className="sr-only">{mergedProps.lastPageLabel}</span>
+              <ChevronLastIcon className="size-4" aria-hidden="true" />
             </Button>
           </div>
         )}
@@ -191,6 +230,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                 {mergedProps.rowsPerPageLabel}
               </div>
               <Select
+                disabled={mergedProps.disabled}
                 value={`${pageSize}`}
                 onValueChange={(value) => {
                   const newPageSize = Number(value)
