@@ -394,7 +394,9 @@ for (const layout of ['classic', 'columns']) {
     await act(async () => trigger.click())
     assert.equal(active, 1)
     assert.equal(container.querySelector('[data-agent-extension]').textContent, '1:/reports')
-    assert.doesNotMatch(container.querySelector('[data-slot="ai-agents-content"]').textContent, /暂无可用/)
+    const content = container.querySelector('[data-slot="ai-agents-content"]')
+    assert.doesNotMatch(content.textContent, /暂无可用/)
+    assert.equal(content.classList.contains('p-4'), false)
     assert.equal(container.querySelector('[data-slot="ai-agents-composer"]'), null)
 
     await act(async () => trigger.click())
@@ -403,7 +405,9 @@ for (const layout of ['classic', 'columns']) {
     assert.equal(active, 1)
     await act(async () => dispose())
     assert.equal(active, 0)
-    assert.match(container.querySelector('[data-slot="ai-agents-content"]').textContent, /暂无可用的 AI Agent/)
+    const fallback = container.querySelector('[data-slot="ai-agents-content"]')
+    assert.match(fallback.textContent, /暂无可用的 AI Agent/)
+    assert.ok(fallback.querySelector('.p-4 [data-slot="ai-agents-composer"]'))
   })
 
   test(`${layout} uses a dismissible mobile AI Agents drawer and restores focus`, async () => {

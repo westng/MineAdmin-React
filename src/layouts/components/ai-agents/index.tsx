@@ -53,7 +53,7 @@ function AiAgentsEmptyContent() {
   const [showStatus, setShowStatus] = useState(true)
 
   return (
-    <>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col p-4">
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto py-8 text-center text-sm text-muted-foreground">
         <Bot className="size-8" aria-hidden="true" />
         <p>{t('暂无可用的 AI Agent')}</p>
@@ -117,7 +117,7 @@ function AiAgentsEmptyContent() {
         }
         footer={t('请核实 AI 回复中的重要信息。')}
       />
-    </>
+    </div>
   )
 }
 
